@@ -1,0 +1,57 @@
+services:
+  paytm:
+    image: shaikmustafa/dm
+    ports: 
+      - "1111:80"
+    networks: 
+      - paytm_network
+      - cycle_network
+    volumes:
+      - paytm:/db/data
+    secrets:
+      - mydb_passwd
+    environment:
+      DB_USER: root
+      DB_PASSWORD_FILE: /run/secrets/mydb_passwd  
+    deploy:
+      restart_policy:
+        condition: any
+      replicas: 3
+      resources:
+        limits: 
+         cpus: "0.5"
+         memory: 128M
+        reservations:
+         cpus: "0.2"
+         memory: 100M
+  cycle:
+    image: shaikmustafa/cycle
+    ports: 
+      - "2222:80"
+    networks: 
+      - cycle_network
+      - paytm_network
+    volumes:
+      - cycle:/db/data
+    deploy:
+      restart_policy:
+        condition: any
+      replicas: 3
+      resources:
+        limits: 
+         cpus: "0.5"
+         memory: 128M
+        reservations:
+         cpus: "0.2"
+         memory: 100M  
+networks:
+ paytm_network:
+  driver: overlay
+ cycle_network:
+  driver: overlay  
+volumes: 
+  paytm:
+  cycle:
+secrets:
+ mydb_passwd:
+   external: true 
